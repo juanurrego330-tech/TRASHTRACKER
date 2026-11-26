@@ -1,3 +1,4 @@
+using TrashTracker.Models;
 using TrashTracker.ViewModels;
 
 namespace TrashTracker.Views
@@ -9,12 +10,19 @@ namespace TrashTracker.Views
             InitializeComponent();
         }
 
-        // Recarga cada vez que se abre la página (así aparece el reporte recién creado)
         protected override async void OnAppearing()
         {
             base.OnAppearing();
             if (BindingContext is ReportesViewModel vm)
                 await vm.CargarAsync();
+        }
+
+        private async void OnReporteSeleccionado(object? sender, SelectionChangedEventArgs e)
+        {
+            if (e.CurrentSelection.FirstOrDefault() is not Reporte reporte) return;
+
+            ((CollectionView)sender!).SelectedItem = null;
+            await Shell.Current.GoToAsync($"{nameof(ReporteDetallePage)}?id={reporte.Id}");
         }
     }
 }

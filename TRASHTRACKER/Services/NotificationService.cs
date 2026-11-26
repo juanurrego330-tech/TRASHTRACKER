@@ -1,0 +1,38 @@
+﻿using Plugin.LocalNotification;
+using Plugin.LocalNotification.Core.Models;
+using TrashTracker.Models;
+
+namespace TrashTracker.Services
+{
+    public static class NotificacionService
+    {
+        // Pide el permiso la primera vez; si ya fue decidido no vuelve a preguntar
+        public static async Task SolicitarPermisoAsync()
+        {
+            try
+            {
+                if (!await LocalNotificationCenter.Current.AreNotificationsEnabled())
+                    await LocalNotificationCenter.Current.RequestNotificationPermission();
+            }
+            catch { }
+        }
+
+        // Sin permiso no se genera nada y la app sigue normal (escenario 0.2 de la HU4)
+        public static async Task NotificarCambioEstadoAsync(Reporte reporte, string nuevoEstado)
+        {
+            try
+            {
+                if (!await LocalNotificationCenter.Current.AreNotificationsEnabled()) return;
+
+                var solicitud = new NotificationRequest
+                {
+                    NotificationId = reporte.Id * 10 + FlujoReporte.Indice(nuevoEstado),
+                    Title = "Tu reporte cambió de estado",
+                    Description = $"{reporte.TipoResiduo} ({reporte.Ubicacion}): {nuevoEstado}"
+                };
+                await LocalNotificationCenter.Current.Show(solicitud);
+            }
+            catch { }
+        }
+    }
+}

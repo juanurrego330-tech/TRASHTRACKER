@@ -3,6 +3,7 @@ using System.Windows.Input;
 using Microsoft.Maui.Controls;
 using TrashTracker.Services;
 using TrashTracker.Views;
+using TrashTracker.Models;
 
 namespace TrashTracker.ViewModels
 {
@@ -50,7 +51,12 @@ namespace TrashTracker.ViewModels
             bool exito = await _apiService.LoginAsync(Correo, Password);
             if (exito)
             {
-                await Shell.Current.GoToAsync($"//{nameof(MenuPage)}");
+                await NotificacionService.SolicitarPermisoAsync();
+
+                string destino = Sesion.Actual?.Rol == Roles.ServiciosGenerales
+                    ? nameof(PanelOperativoPage)
+                    : nameof(MenuPage);
+                await Shell.Current.GoToAsync($"//{destino}");
             }
             else
             {

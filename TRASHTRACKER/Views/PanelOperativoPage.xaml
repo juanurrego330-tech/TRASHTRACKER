@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:TrashTracker.ViewModels"
+             x:Class="TrashTracker.Views.PanelOperativoPage"
+             Title="Panel operativo">
+
+    <ContentPage.BindingContext>
+        <vm:PanelOperativoViewModel />
+    </ContentPage.BindingContext>
+
+    <Grid RowDefinitions="Auto,*,Auto" Padding="15" RowSpacing="10">
+
+        <VerticalStackLayout Grid.Row="0" Spacing="2">
+            <Label Text="{Binding Area}" Style="{StaticResource Etiqueta}" FontSize="16"/>
+            <Label Text="{Binding Resumen}" FontSize="12" TextColor="{StaticResource TextoSuave}"/>
+        </VerticalStackLayout>
+
+        <RefreshView Grid.Row="1" Command="{Binding CargarCommand}" IsRefreshing="{Binding IsBusy}" RefreshColor="{StaticResource Primary}">
+            <CollectionView ItemsSource="{Binding Tareas}" SelectionMode="Single" SelectionChanged="OnTareaSeleccionada">
+
+                <CollectionView.EmptyView>
+                    <Label Text="No hay reportes pendientes en tu área (^_^)"
+                           Style="{StaticResource Subtitulo}" VerticalOptions="Center" Margin="30"/>
+                </CollectionView.EmptyView>
+
+                <CollectionView.ItemTemplate>
+                    <DataTemplate>
+                        <Border Style="{StaticResource Tarjeta}" Margin="0,0,0,12" Padding="12">
+                            <Grid ColumnDefinitions="80,*" ColumnSpacing="12">
+                                <Image Source="{Binding FotoRuta}" WidthRequest="80" HeightRequest="80"
+                                       Aspect="AspectFill" BackgroundColor="{StaticResource VerdeClaro}" VerticalOptions="Start"/>
+                                <VerticalStackLayout Grid.Column="1" Spacing="3">
+                                    <Label Text="{Binding TipoResiduo}" FontFamily="OpenSansSemibold" FontSize="16"/>
+                                    <HorizontalStackLayout Spacing="8">
+                                        <Label Text="{Binding Urgencia, StringFormat='Urgencia {0}'}"
+                                               FontFamily="OpenSansSemibold" TextColor="{StaticResource VerdeOscuro}">
+                                            <Label.Triggers>
+                                                <DataTrigger TargetType="Label" Binding="{Binding Urgencia}" Value="Media">
+                                                    <Setter Property="TextColor" Value="{StaticResource Naranja}"/>
+                                                </DataTrigger>
+                                                <DataTrigger TargetType="Label" Binding="{Binding Urgencia}" Value="Alta">
+                                                    <Setter Property="TextColor" Value="{StaticResource Coral}"/>
+                                                </DataTrigger>
+                                            </Label.Triggers>
+                                        </Label>
+                                        <Label Text="{Binding Estado}" TextColor="{StaticResource AzulOscuro}"/>
+                                    </HorizontalStackLayout>
+                                    <Label Text="{Binding Ubicacion}" TextColor="{StaticResource TextoSuave}"/>
+                                    <Label Text="{Binding Fecha}" FontSize="12" TextColor="{StaticResource TextoSuave}"/>
+                                </VerticalStackLayout>
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+
+            </CollectionView>
+        </RefreshView>
+
+        <Button Grid.Row="2" Text="Cerrar sesión" Command="{Binding CerrarSesionCommand}" Style="{StaticResource BotonTexto}"/>
+    </Grid>
+</ContentPage>

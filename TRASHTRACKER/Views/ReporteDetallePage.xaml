@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:TrashTracker.ViewModels"
+             x:Class="TrashTracker.Views.ReporteDetallePage"
+             Title="Detalle del reporte">
+
+    <ContentPage.BindingContext>
+        <vm:ReporteDetalleViewModel />
+    </ContentPage.BindingContext>
+
+    <ScrollView>
+        <VerticalStackLayout Padding="20" Spacing="14">
+
+            <!-- Datos del reporte -->
+            <Border Style="{StaticResource Tarjeta}">
+                <VerticalStackLayout Spacing="6">
+                    <Image Source="{Binding Detalle.FotoRuta}" HeightRequest="200" Aspect="AspectFill"
+                           BackgroundColor="{StaticResource VerdeClaro}"/>
+                    <Label Text="{Binding Detalle.TipoResiduo}" FontFamily="OpenSansSemibold" FontSize="20" Margin="0,8,0,0"/>
+                    <Label Text="{Binding Detalle.Ubicacion}" TextColor="{StaticResource TextoSuave}"/>
+                    <Label Text="{Binding Detalle.Urgencia, StringFormat='Urgencia {0}'}" FontFamily="OpenSansSemibold"/>
+                    <Label Text="{Binding Detalle.Descripcion}"/>
+                    <Label Text="{Binding Detalle.Fecha}" FontSize="12" TextColor="{StaticResource TextoSuave}"/>
+                    <Label Text="{Binding Detalle.Reportante, StringFormat='Reportado por {0}'}" FontSize="12" TextColor="{StaticResource TextoSuave}"/>
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- HU2: línea de progreso -->
+            <Border Style="{StaticResource Tarjeta}">
+                <VerticalStackLayout Spacing="10">
+                    <Label Text="Progreso del reporte" Style="{StaticResource Etiqueta}" FontSize="16"/>
+
+                    <VerticalStackLayout BindableLayout.ItemsSource="{Binding Pasos}" Spacing="0">
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate>
+                                <Grid ColumnDefinitions="44,*" ColumnSpacing="10">
+                                    <VerticalStackLayout Grid.Column="0" Spacing="0" HorizontalOptions="Center">
+                                        <Border WidthRequest="34" HeightRequest="34"
+                                                BackgroundColor="{Binding ColorCirculo}" Stroke="Transparent"
+                                                StrokeShape="RoundRectangle 17" Padding="0">
+                                            <Label Text="{Binding Numero}" TextColor="{Binding ColorNumero}"
+                                                   FontFamily="OpenSansSemibold"
+                                                   HorizontalOptions="Center" VerticalOptions="Center"/>
+                                        </Border>
+                                        <BoxView WidthRequest="3" HeightRequest="30" Color="{Binding ColorLinea}"
+                                                 HorizontalOptions="Center" IsVisible="{Binding MostrarLinea}"/>
+                                    </VerticalStackLayout>
+
+                                    <VerticalStackLayout Grid.Column="1" Spacing="2" Padding="0,4,0,0">
+                                        <Label Text="{Binding Nombre}" TextColor="{Binding ColorTexto}"
+                                               FontAttributes="{Binding Peso}" FontSize="16"/>
+                                        <Label Text="{Binding Detalle}" FontSize="12" TextColor="{StaticResource TextoSuave}"/>
+                                    </VerticalStackLayout>
+                                </Grid>
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </VerticalStackLayout>
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- HU3: solo para servicios generales -->
+            <Border Style="{StaticResource Tarjeta}" IsVisible="{Binding EsOperario}">
+                <VerticalStackLayout Spacing="10">
+                    <Label Text="Actualizar estado" Style="{StaticResource Etiqueta}" FontSize="16"/>
+                    <Label Text="{Binding SiguienteTexto}" FontSize="12" TextColor="{StaticResource TextoSuave}"/>
+                    <Picker Title="Seleccione el nuevo estado" ItemsSource="{Binding EstadosFlujo}"
+                            SelectedItem="{Binding EstadoSeleccionado}"/>
+                    <Button Text="Confirmar cambio" Command="{Binding ConfirmarCambioCommand}"/>
+                </VerticalStackLayout>
+            </Border>
+
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

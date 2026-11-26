@@ -10,7 +10,7 @@
     </ContentPage.BindingContext>
 
     <RefreshView Command="{Binding CargarCommand}" IsRefreshing="{Binding IsBusy}" RefreshColor="{StaticResource Primary}">
-        <CollectionView ItemsSource="{Binding Reportes}" Margin="15,15,15,0">
+        <CollectionView ItemsSource="{Binding Reportes}" Margin="15,15,15,0" SelectionMode="Single" SelectionChanged="OnReporteSeleccionado">
 
             <CollectionView.EmptyView>
                 <Label Text="Aún no hay reportes. Todo limpio por ahora (^_^)"

@@ -16,4 +16,8 @@
         Title="Menú"
         ContentTemplate="{DataTemplate views:MenuPage}"
         Route="MenuPage" />
+    <ShellContent
+        Title="Panel"
+        ContentTemplate="{DataTemplate views:PanelOperativoPage}"
+        Route="PanelOperativoPage" />
 </Shell>

@@ -12,6 +12,7 @@ namespace TRASHTRACKER
             Routing.RegisterRoute(nameof(InformacionUsuarioPage), typeof(InformacionUsuarioPage));
             Routing.RegisterRoute(nameof(ReportesPage), typeof(ReportesPage));
             Routing.RegisterRoute(nameof(RecuperarPasswordPage), typeof(RecuperarPasswordPage));
+            Routing.RegisterRoute(nameof(ReporteDetallePage), typeof(ReporteDetallePage));
         }
     }
 }

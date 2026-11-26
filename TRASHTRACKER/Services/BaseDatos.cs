@@ -1,5 +1,5 @@
 ﻿using SQLite;
-
+using System.Globalization;
 namespace TrashTracker.Services
 {
     public static class BaseDatos
@@ -25,7 +25,7 @@ namespace TrashTracker.Services
                 foreach (var sql in Tablas) await db.ExecuteAsync(sql);
                 foreach (var sql in DatosIniciales) await db.ExecuteAsync(sql);
                 await CargarUbicacionesAsync(db);
-
+                await CargarUsuariosDemoAsync(db);
                 _db = db;
                 return db;
             }
@@ -34,7 +34,19 @@ namespace TrashTracker.Services
                 _candado.Release();
             }
         }
+        // Cuentas de prueba SOLO para desarrollo: quitar antes de entregar
+        private static async Task CargarUsuariosDemoAsync(SQLiteAsyncConnection db)
+        {
+            await CrearUsuarioDemo(db, "Operario", "Servicios", "servicios@pascualbravo.edu.co", "Servicios123", "Servicios Generales");
+            await CrearUsuarioDemo(db, "Admin", "Sistema", "admin@pascualbravo.edu.co", "Admin12345", "Administrador");
+        }
 
+        private static Task CrearUsuarioDemo(SQLiteAsyncConnection db, string nombre, string apellido, string correo, string password, string rol) =>
+            db.ExecuteAsync(
+                @"INSERT OR IGNORE INTO Usuarios (Id_rol, Nombre_usuario, Apellido_usuario, Correo_usuario, Contrasena_usuario, fecha_creacion_usuario)
+                  VALUES ((SELECT Id_rol FROM Roles WHERE Nombre_Rol = ?), ?, ?, ?, ?, ?)",
+                rol, nombre, apellido, correo, ApiService.Hash(correo, password),
+                DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture));
         private static async Task CargarUbicacionesAsync(SQLiteAsyncConnection db)
         {
             if (await db.ExecuteScalarAsync<int>("SELECT COUNT(*) FROM Ubicaciones") > 0) return;
@@ -63,6 +75,7 @@ namespace TrashTracker.Services
                 Correo_usuario TEXT NOT NULL UNIQUE,
                 Contrasena_usuario TEXT NOT NULL,
                 fecha_creacion_usuario TEXT NOT NULL,
+                bloque_asignado TEXT,
                 FOREIGN KEY (Id_rol) REFERENCES Roles(Id_rol))",
 
             @"CREATE TABLE IF NOT EXISTS Ubicaciones (
@@ -105,8 +118,8 @@ namespace TrashTracker.Services
 
         private static readonly string[] DatosIniciales =
         {
-            "INSERT OR IGNORE INTO Roles (Nombre_Rol) VALUES ('Estudiante'), ('ServiciosGenerales'), ('Administrador')",
-            "INSERT OR IGNORE INTO Estados_Reportes (nombre_estado_reporte) VALUES ('Recibido'), ('En proceso'), ('Resuelto')",
+            "INSERT OR IGNORE INTO Roles (Nombre_Rol) VALUES ('Estudiante'), ('Estudiante Líder'), ('Servicios Generales'), ('Administrador')",
+            "INSERT OR IGNORE INTO Estados_Reportes (nombre_estado_reporte) VALUES ('Recibido'), ('En revisión'), ('En atención'), ('Atendido')",
             "INSERT OR IGNORE INTO Niveles_Urgencia (nombre_urgencia) VALUES ('Baja'), ('Media'), ('Alta')",
             "INSERT OR IGNORE INTO Tipos_residuos (nombre_tipo_residuo) VALUES ('Orgánico'), ('Reciclable'), ('Peligroso / Vidrio'), ('Escombros')"
         };

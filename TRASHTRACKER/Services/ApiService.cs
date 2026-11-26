@@ -35,7 +35,7 @@ namespace TrashTracker.Services
 
             var usuarios = await db.QueryAsync<Usuario>(
                 @"SELECT u.Id_usuario AS Id, u.Nombre_usuario AS Nombre, u.Apellido_usuario AS Apellido,
-                         u.Correo_usuario AS Correo, r.Nombre_Rol AS Rol
+                         u.Correo_usuario AS Correo, r.Nombre_Rol AS Rol, u.bloque_asignado AS BloqueAsignado
                   FROM Usuarios u
                   JOIN Roles r ON r.Id_rol = u.Id_rol
                   WHERE u.Correo_usuario = ? AND u.Contrasena_usuario = ?",
@@ -71,29 +71,77 @@ namespace TrashTracker.Services
             }
         }
 
+        private const string SelectReportes =
+    @"SELECT r.Id_reporte AS Id,
+                     t.nombre_tipo_residuo AS TipoResiduo,
+                     n.nombre_urgencia AS Urgencia,
+                     e.nombre_estado_reporte AS Estado,
+                     ub.bloque_ubicacion AS Bloque,
+                     ub.piso_ubicacion AS Piso,
+                     r.descripcion_reporte AS Descripcion,
+                     r.nombre_foto AS NombreFoto,
+                     r.latitud AS Latitud,
+                     r.longitud AS Longitud,
+                     strftime('%d/%m/%Y %H:%M', r.fecha_reporte) AS Fecha,
+                     u.Nombre_usuario || ' ' || u.Apellido_usuario AS Reportante
+              FROM Reportes r
+              JOIN Usuarios u ON u.Id_usuario = r.Id_usuario
+              JOIN Ubicaciones ub ON ub.Id_ubicacion = r.Id_ubicacion
+              JOIN Estados_Reportes e ON e.Id_Estado_Reporte = r.Id_estado_actual
+              JOIN Tipos_residuos t ON t.Id_tipo_residuo = r.Id_tipo_residuo
+              JOIN Niveles_Urgencia n ON n.Id_urgencia = r.Id_urgencia";
+
         public async Task<List<Reporte>> ObtenerReportesAsync()
         {
             var db = await BaseDatos.ObtenerAsync();
-            return await db.QueryAsync<Reporte>(
-                @"SELECT r.Id_reporte AS Id,
-                         t.nombre_tipo_residuo AS TipoResiduo,
-                         n.nombre_urgencia AS Urgencia,
-                         e.nombre_estado_reporte AS Estado,
-                         ub.bloque_ubicacion AS Bloque,
-                         ub.piso_ubicacion AS Piso,
-                         r.descripcion_reporte AS Descripcion,
-                         r.nombre_foto AS NombreFoto,
-                         r.latitud AS Latitud,
-                         r.longitud AS Longitud,
-                         strftime('%d/%m/%Y %H:%M', r.fecha_reporte) AS Fecha,
-                         u.Nombre_usuario || ' ' || u.Apellido_usuario AS Reportante
-                  FROM Reportes r
-                  JOIN Usuarios u ON u.Id_usuario = r.Id_usuario
-                  JOIN Ubicaciones ub ON ub.Id_ubicacion = r.Id_ubicacion
-                  JOIN Estados_Reportes e ON e.Id_Estado_Reporte = r.Id_estado_actual
-                  JOIN Tipos_residuos t ON t.Id_tipo_residuo = r.Id_tipo_residuo
-                  JOIN Niveles_Urgencia n ON n.Id_urgencia = r.Id_urgencia
-                  ORDER BY r.fecha_reporte DESC");
+            return await db.QueryAsync<Reporte>(SelectReportes + " ORDER BY r.fecha_reporte DESC");
+        }
+
+        public async Task<Reporte?> ObtenerReportePorIdAsync(int id)
+        {
+            var db = await BaseDatos.ObtenerAsync();
+            var lista = await db.QueryAsync<Reporte>(SelectReportes + " WHERE r.Id_reporte = ?", id);
+            return lista.FirstOrDefault();
+        }
+
+        // Panel operativo: reportes sin atender, de su bloque (o de todos si no tiene bloque asignado)
+        public async Task<List<Reporte>> ObtenerTareasAsync(string? bloque)
+        {
+            var db = await BaseDatos.ObtenerAsync();
+            string sql = SelectReportes + " WHERE e.nombre_estado_reporte <> 'Atendido'";
+            object[] args = Array.Empty<object>();
+
+            if (!string.IsNullOrEmpty(bloque))
+            {
+                sql += " AND ub.bloque_ubicacion = ?";
+                args = new object[] { bloque };
+            }
+
+            // Alta primero, y dentro de cada urgencia el más antiguo primero
+            return await db.QueryAsync<Reporte>(sql + " ORDER BY n.Id_urgencia DESC, r.fecha_reporte ASC", args);
+        }
+
+        // Valida en un solo lugar que solo se pueda avanzar al siguiente estado
+        public async Task<(bool Ok, string Mensaje)> ActualizarEstadoAsync(int id, string nuevoEstado)
+        {
+            var db = await BaseDatos.ObtenerAsync();
+            var actual = await db.ExecuteScalarAsync<string>(
+                @"SELECT e.nombre_estado_reporte
+                  FROM Reportes r JOIN Estados_Reportes e ON e.Id_Estado_Reporte = r.Id_estado_actual
+                  WHERE r.Id_reporte = ?", id);
+
+            if (actual == null) return (false, "El reporte no existe.");
+
+            var siguiente = FlujoReporte.Siguiente(actual);
+            if (siguiente == null) return (false, "El reporte ya fue atendido y no admite más cambios.");
+            if (nuevoEstado != siguiente) return (false, "Solo puede avanzar al siguiente estado del flujo");
+
+            int filas = await db.ExecuteAsync(
+                @"UPDATE Reportes
+                  SET Id_estado_actual = (SELECT Id_Estado_Reporte FROM Estados_Reportes WHERE nombre_estado_reporte = ?)
+                  WHERE Id_reporte = ?", nuevoEstado, id);
+
+            return filas == 1 ? (true, "Estado actualizado.") : (false, "No se pudo actualizar el estado.");
         }
 
         public async Task<bool> ActualizarUsuarioAsync(string nombre, string apellido)
@@ -135,7 +183,7 @@ namespace TrashTracker.Services
             DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture);
 
         // Se guarda el hash, nunca la contraseña real (el correo funciona como "sal")
-        private static string Hash(string correo, string password) =>
+        public static string Hash(string correo, string password) =>
             Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(correo + ":" + password)));
     }
 }
