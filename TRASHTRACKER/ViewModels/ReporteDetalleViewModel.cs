@@ -15,7 +15,18 @@ namespace TrashTracker.ViewModels
         private static readonly Color Gris = Color.FromArgb("#CFE0D4");
         private static readonly Color Suave = Color.FromArgb("#5B6E62");
         private static readonly Color Tinta = Color.FromArgb("#12301C");
+        private string _fotoEvidenciaPath = string.Empty;
 
+        public string FotoEvidenciaPath
+        {
+            get => _fotoEvidenciaPath;
+            set { _fotoEvidenciaPath = value; OnPropertyChanged(); }
+        }
+
+        // El bloque de evidencia solo aparece cuando el operario elige "Atendido"
+        public bool RequiereEvidencia => EsOperario && EstadoSeleccionado == "Atendido";
+
+        public ICommand TomarEvidenciaCommand { get; }
         private static readonly string[] Descripciones =
         {
             "Tu reporte fue registrado en el sistema",
@@ -47,7 +58,7 @@ namespace TrashTracker.ViewModels
         public string EstadoSeleccionado
         {
             get => _estadoSeleccionado;
-            set { _estadoSeleccionado = value; OnPropertyChanged(); }
+            set { _estadoSeleccionado = value; OnPropertyChanged(); OnPropertyChanged(nameof(RequiereEvidencia)); }
         }
 
         public string SiguienteTexto
@@ -65,6 +76,7 @@ namespace TrashTracker.ViewModels
         public ReporteDetalleViewModel()
         {
             ConfirmarCambioCommand = new Command(async () => await ConfirmarCambioAsync());
+            TomarEvidenciaCommand = new Command(async () => await TomarEvidenciaAsync());
         }
 
         public async Task CargarAsync()
@@ -94,7 +106,9 @@ namespace TrashTracker.ViewModels
             }
 
             string nuevoEstado = EstadoSeleccionado;
-            var (ok, mensaje) = await _apiService.ActualizarEstadoAsync(Detalle.Id, nuevoEstado);
+            string? evidencia = string.IsNullOrEmpty(FotoEvidenciaPath) ? null : Path.GetFileName(FotoEvidenciaPath);
+
+            var (ok, mensaje) = await _apiService.ActualizarEstadoAsync(Detalle.Id, nuevoEstado, evidencia);
             if (!ok)
             {
                 await Shell.Current.DisplayAlert("Estado", mensaje, "OK");
@@ -104,7 +118,21 @@ namespace TrashTracker.ViewModels
             await NotificacionService.NotificarCambioEstadoAsync(Detalle, nuevoEstado);
             await CargarAsync();
             EstadoSeleccionado = string.Empty;
+            FotoEvidenciaPath = string.Empty;
             await Shell.Current.DisplayAlert("Éxito", "Estado actualizado correctamente.", "OK");
+        }
+
+        private async Task TomarEvidenciaAsync()
+        {
+            try
+            {
+                var ruta = await FotoService.CapturarAsync();
+                if (ruta != null) FotoEvidenciaPath = ruta;
+            }
+            catch (Exception ex)
+            {
+                await Shell.Current.DisplayAlert("Error", $"No se pudo capturar la foto: {ex.Message}", "OK");
+            }
         }
 
         private static List<PasoEstado> ConstruirPasos(string estadoActual)

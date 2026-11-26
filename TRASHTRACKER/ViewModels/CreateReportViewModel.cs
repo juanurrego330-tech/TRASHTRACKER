@@ -91,7 +91,19 @@ namespace TrashTracker.ViewModels
             }
             catch (Exception ex)
             {
-                await Shell.Current.DisplayAlert("Error", $"No se pudo capturar la foto: {ex.Message}", "OK");
+                bool hacerOtro = await Shell.Current.DisplayAlert(
+                "Reporte enviado",
+                "Tu reporte se registró correctamente. ¿Quieres hacer otro?",
+                "Hacer otro", "Ir al menú");
+
+                PhotoPath = string.Empty;
+                SelectedTipoResiduo = string.Empty;
+                Descripcion = string.Empty;
+
+                if (!hacerOtro)
+                    await Shell.Current.GoToAsync("..");
+
+
             }
         }
 
@@ -146,11 +158,17 @@ namespace TrashTracker.ViewModels
                 return;
             }
 
-            await Shell.Current.DisplayAlert("Éxito", "Reporte enviado correctamente al sistema del campus.", "OK");
+            bool hacerOtro = await Shell.Current.DisplayAlert(
+                "Reporte enviado",
+                "Tu reporte se registró correctamente. ¿Quieres hacer otro?",
+                "Hacer otro", "Ir al menú");
 
             PhotoPath = string.Empty;
             SelectedTipoResiduo = string.Empty;
             Descripcion = string.Empty;
+
+            if (!hacerOtro)
+                await Shell.Current.GoToAsync("..");
         }
 
         public event PropertyChangedEventHandler? PropertyChanged;

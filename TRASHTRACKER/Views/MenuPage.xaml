@@ -17,8 +17,10 @@
 
             <Button Text="Generar reporte" Command="{Binding GenerarReporteCommand}" HeightRequest="64" FontSize="17"/>
             <Button Text="Ver reportes" Command="{Binding VerReportesCommand}" Style="{StaticResource BotonAzul}" HeightRequest="64" FontSize="17"/>
+            <Button Text="Mi historial" Command="{Binding HistorialCommand}" Style="{StaticResource BotonSuave}" HeightRequest="64" FontSize="17"/>
             <Button Text="Información Usuario" Command="{Binding InformacionUsuarioCommand}" Style="{StaticResource BotonSuave}" HeightRequest="64" FontSize="17"/>
-
+            <Button Text="Gestión de roles" Command="{Binding GestionRolesCommand}" IsVisible="{Binding EsAdministrador}" Style="{StaticResource BotonAzul}" HeightRequest="64" FontSize="17"/>
+            <Button Text="Cerrar sesión" Command="{Binding CerrarSesionCommand}" Style="{StaticResource BotonTexto}" Margin="0,10,0,0"/>
         </VerticalStackLayout>
     </ScrollView>
 </ContentPage>

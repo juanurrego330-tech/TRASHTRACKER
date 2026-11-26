@@ -3,56 +3,64 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:vm="clr-namespace:TrashTracker.ViewModels"
              x:Class="TrashTracker.Views.ReportesPage"
-             Title="Reportes del campus">
+             Title="{Binding Titulo}">
 
     <ContentPage.BindingContext>
         <vm:ReportesViewModel />
     </ContentPage.BindingContext>
 
-    <RefreshView Command="{Binding CargarCommand}" IsRefreshing="{Binding IsBusy}" RefreshColor="{StaticResource Primary}">
-        <CollectionView ItemsSource="{Binding Reportes}" Margin="15,15,15,0" SelectionMode="Single" SelectionChanged="OnReporteSeleccionado">
+    <Grid RowDefinitions="Auto,*">
 
-            <CollectionView.EmptyView>
-                <Label Text="Aún no hay reportes. Todo limpio por ahora (^_^)"
-                       Style="{StaticResource Subtitulo}" VerticalOptions="Center" Margin="30"/>
-            </CollectionView.EmptyView>
+        <Button Grid.Row="0" Text="{Binding TextoFiltro}" Command="{Binding FiltrarCommand}"
+                Style="{StaticResource BotonSuave}" Margin="15,15,15,0"/>
 
-            <CollectionView.ItemTemplate>
-                <DataTemplate>
-                    <Border Style="{StaticResource Tarjeta}" Margin="0,0,0,12" Padding="12">
-                        <Grid ColumnDefinitions="92,*" ColumnSpacing="12">
+        <RefreshView Grid.Row="1" Command="{Binding CargarCommand}" IsRefreshing="{Binding IsBusy}"
+                     RefreshColor="{StaticResource Primary}">
+            <CollectionView ItemsSource="{Binding Reportes}" Margin="15,10,15,0"
+                            SelectionMode="Single" SelectionChanged="OnReporteSeleccionado">
 
-                            <Image Source="{Binding FotoRuta}" WidthRequest="92" HeightRequest="92"
-                                   Aspect="AspectFill" BackgroundColor="{StaticResource VerdeClaro}" VerticalOptions="Start"/>
+                <CollectionView.EmptyView>
+                    <Label Text="{Binding MensajeVacio}"
+                           Style="{StaticResource Subtitulo}" VerticalOptions="Center" Margin="30"/>
+                </CollectionView.EmptyView>
 
-                            <VerticalStackLayout Grid.Column="1" Spacing="3">
-                                <Label Text="{Binding TipoResiduo}" FontFamily="OpenSansSemibold" FontSize="16"/>
+                <CollectionView.ItemTemplate>
+                    <DataTemplate>
+                        <Border Style="{StaticResource Tarjeta}" Margin="0,0,0,12" Padding="12">
+                            <Grid ColumnDefinitions="92,*" ColumnSpacing="12">
 
-                                <HorizontalStackLayout Spacing="8">
-                                    <Label Text="{Binding Urgencia, StringFormat='Urgencia {0}'}"
-                                           FontFamily="OpenSansSemibold" TextColor="{StaticResource VerdeOscuro}">
-                                        <Label.Triggers>
-                                            <DataTrigger TargetType="Label" Binding="{Binding Urgencia}" Value="Media">
-                                                <Setter Property="TextColor" Value="{StaticResource Naranja}"/>
-                                            </DataTrigger>
-                                            <DataTrigger TargetType="Label" Binding="{Binding Urgencia}" Value="Alta">
-                                                <Setter Property="TextColor" Value="{StaticResource Coral}"/>
-                                            </DataTrigger>
-                                        </Label.Triggers>
-                                    </Label>
-                                    <Label Text="{Binding Estado}" TextColor="{StaticResource AzulOscuro}"/>
-                                </HorizontalStackLayout>
+                                <Image Source="{Binding FotoRuta}" WidthRequest="92" HeightRequest="92"
+                                       Aspect="AspectFill" BackgroundColor="{StaticResource VerdeClaro}" VerticalOptions="Start"/>
 
-                                <Label Text="{Binding Ubicacion}" TextColor="{StaticResource TextoSuave}"/>
-                                <Label Text="{Binding Descripcion}" FontSize="13"/>
-                                <Label Text="{Binding Fecha}" FontSize="12" TextColor="{StaticResource TextoSuave}"/>
-                                <Label Text="{Binding Reportante, StringFormat='Por {0}'}" FontSize="12" TextColor="{StaticResource TextoSuave}"/>
-                            </VerticalStackLayout>
-                        </Grid>
-                    </Border>
-                </DataTemplate>
-            </CollectionView.ItemTemplate>
+                                <VerticalStackLayout Grid.Column="1" Spacing="3">
+                                    <Label Text="{Binding TipoResiduo}" FontFamily="OpenSansSemibold" FontSize="16"/>
 
-        </CollectionView>
-    </RefreshView>
+                                    <HorizontalStackLayout Spacing="8">
+                                        <Label Text="{Binding Urgencia, StringFormat='Urgencia {0}'}"
+                                               FontFamily="OpenSansSemibold" TextColor="{StaticResource VerdeOscuro}">
+                                            <Label.Triggers>
+                                                <DataTrigger TargetType="Label" Binding="{Binding Urgencia}" Value="Media">
+                                                    <Setter Property="TextColor" Value="{StaticResource Naranja}"/>
+                                                </DataTrigger>
+                                                <DataTrigger TargetType="Label" Binding="{Binding Urgencia}" Value="Alta">
+                                                    <Setter Property="TextColor" Value="{StaticResource Coral}"/>
+                                                </DataTrigger>
+                                            </Label.Triggers>
+                                        </Label>
+                                        <Label Text="{Binding Estado}" TextColor="{StaticResource AzulOscuro}"/>
+                                    </HorizontalStackLayout>
+
+                                    <Label Text="{Binding Ubicacion}" TextColor="{StaticResource TextoSuave}"/>
+                                    <Label Text="{Binding Descripcion}" FontSize="13"/>
+                                    <Label Text="{Binding Fecha}" FontSize="12" TextColor="{StaticResource TextoSuave}"/>
+                                    <Label Text="{Binding Reportante, StringFormat='Por {0}'}" FontSize="12" TextColor="{StaticResource TextoSuave}"/>
+                                </VerticalStackLayout>
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+
+            </CollectionView>
+        </RefreshView>
+    </Grid>
 </ContentPage>

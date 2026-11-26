@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:TrashTracker.ViewModels"
+             x:Class="TrashTracker.Views.GestionRolesPage"
+             Title="Gestión de roles">
+
+    <ContentPage.BindingContext>
+        <vm:GestionRolesViewModel />
+    </ContentPage.BindingContext>
+
+    <ScrollView>
+        <VerticalStackLayout Padding="24" Spacing="16">
+
+            <Label Text="Gestión de roles" Style="{StaticResource Titulo}"/>
+            <Label Text="Selecciona un usuario y asígnale su rol" Style="{StaticResource Subtitulo}"/>
+
+            <Border Style="{StaticResource Tarjeta}">
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="Usuario" Style="{StaticResource Etiqueta}"/>
+                    <Picker Title="Seleccione un usuario"
+                            ItemsSource="{Binding Usuarios}"
+                            ItemDisplayBinding="{Binding Etiqueta}"
+                            SelectedItem="{Binding UsuarioSeleccionado}"/>
+
+                    <VerticalStackLayout IsVisible="{Binding HayUsuario}" Spacing="8">
+                        <Label Text="Rol" Style="{StaticResource Etiqueta}" Margin="0,8,0,0"/>
+                        <Picker Title="Seleccione el rol"
+                                ItemsSource="{Binding RolesDisponibles}"
+                                SelectedItem="{Binding RolSeleccionado}"/>
+
+                        <VerticalStackLayout IsVisible="{Binding MostrarBloque}" Spacing="8">
+                            <Label Text="Bloque asignado" Style="{StaticResource Etiqueta}" Margin="0,8,0,0"/>
+                            <Picker Title="Seleccione el bloque"
+                                    ItemsSource="{Binding BloquesDisponibles}"
+                                    SelectedItem="{Binding BloqueSeleccionado}"/>
+                        </VerticalStackLayout>
+                    </VerticalStackLayout>
+                </VerticalStackLayout>
+            </Border>
+
+            <Button Text="Guardar" Command="{Binding GuardarCommand}" IsVisible="{Binding HayUsuario}"/>
+
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

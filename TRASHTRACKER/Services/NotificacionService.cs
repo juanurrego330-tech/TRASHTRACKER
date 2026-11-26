@@ -1,11 +1,15 @@
-﻿using Plugin.LocalNotification;
-using Plugin.LocalNotification.Core.Models;
+using Plugin.LocalNotification;
 using TrashTracker.Models;
+using Plugin.LocalNotification;
+using Plugin.LocalNotification.Core.Models;
 
 namespace TrashTracker.Services
 {
     public static class NotificacionService
     {
+        // Código de recuperación fijo por ahora; cuando exista backend se generará uno distinto por solicitud
+        public const string CodigoRecuperacion = "646808";
+
         // Pide el permiso la primera vez; si ya fue decidido no vuelve a preguntar
         public static async Task SolicitarPermisoAsync()
         {
@@ -33,6 +37,29 @@ namespace TrashTracker.Services
                 await LocalNotificationCenter.Current.Show(solicitud);
             }
             catch { }
+        }
+
+        // Muestra el código de recuperación como notificación. Devuelve false si no se pudo mostrar.
+        public static async Task<bool> EnviarCodigoRecuperacionAsync()
+        {
+            try
+            {
+                if (!await LocalNotificationCenter.Current.AreNotificationsEnabled()) return false;
+
+                string visible = $"{CodigoRecuperacion[..3]} {CodigoRecuperacion[3..]}";
+                var solicitud = new NotificationRequest
+                {
+                    NotificationId = 900000001,
+                    Title = "TrashTracker",
+                    Description = $"Código de recuperación = {visible}"
+                };
+                await LocalNotificationCenter.Current.Show(solicitud);
+                return true;
+            }
+            catch
+            {
+                return false;
+            }
         }
     }
 }

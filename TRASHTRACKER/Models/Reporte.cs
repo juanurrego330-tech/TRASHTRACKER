@@ -21,5 +21,10 @@ namespace TrashTracker.Models
         // Calculadas (no son columnas)
         public string FotoRuta => Path.Combine(FileSystem.AppDataDirectory, NombreFoto);
         public string Ubicacion => $"Bloque {Bloque} - Piso {Piso}";
+        public string? NombreFotoEvidencia { get; set; }
+
+        public bool TieneEvidencia => !string.IsNullOrEmpty(NombreFotoEvidencia);
+        public string FotoEvidenciaRuta =>
+            TieneEvidencia ? Path.Combine(FileSystem.AppDataDirectory, NombreFotoEvidencia!) : string.Empty;
     }
 }

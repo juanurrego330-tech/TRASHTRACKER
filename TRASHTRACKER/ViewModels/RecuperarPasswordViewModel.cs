@@ -1,6 +1,5 @@
-﻿using System.ComponentModel;
+using System.ComponentModel;
 using System.Runtime.CompilerServices;
-using System.Text.RegularExpressions;
 using System.Windows.Input;
 using Microsoft.Maui.Controls;
 using TrashTracker.Services;
@@ -55,16 +54,29 @@ namespace TrashTracker.ViewModels
                 return;
             }
 
+            await NotificacionService.SolicitarPermisoAsync();
+
+            // El código llega como notificación del teléfono
+            if (!await NotificacionService.EnviarCodigoRecuperacionAsync())
+            {
+                await Shell.Current.DisplayAlert("Notificaciones",
+                    "No pudimos enviarte el código. Activa las notificaciones de TrashTracker en los ajustes del teléfono e inténtalo de nuevo.",
+                    "OK");
+                return;
+            }
+
             Paso = 2;
             await Shell.Current.DisplayAlert("Código enviado",
-                "Te enviamos un código a tu correo. (Por ahora funciona cualquier código de letras y números.)", "OK");
+                "Te enviamos el código de recuperación a las notificaciones de tu teléfono.", "OK");
         }
 
         private async Task VerificarCodigoAsync()
         {
-            if (!Regex.IsMatch(Codigo ?? "", "^[A-Za-z0-9]+$"))
+            string ingresado = (Codigo ?? "").Replace(" ", "").Trim();
+
+            if (ingresado != NotificacionService.CodigoRecuperacion)
             {
-                await Shell.Current.DisplayAlert("Error", "El código solo puede contener letras y números.", "OK");
+                await Shell.Current.DisplayAlert("Error", "El código es incorrecto.", "OK");
                 return;
             }
 

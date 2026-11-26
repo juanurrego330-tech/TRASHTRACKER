@@ -58,6 +58,14 @@
                     </VerticalStackLayout>
                 </VerticalStackLayout>
             </Border>
+            
+            <Border Style="{StaticResource Tarjeta}" IsVisible="{Binding Detalle.TieneEvidencia, FallbackValue=False}">
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="Evidencia de cierre" Style="{StaticResource Etiqueta}" FontSize="16"/>
+                    <Image Source="{Binding Detalle.FotoEvidenciaRuta}" HeightRequest="200" Aspect="AspectFill"
+                           BackgroundColor="{StaticResource VerdeClaro}"/>
+                </VerticalStackLayout>
+            </Border>
 
             <!-- HU3: solo para servicios generales -->
             <Border Style="{StaticResource Tarjeta}" IsVisible="{Binding EsOperario}">
@@ -66,6 +74,11 @@
                     <Label Text="{Binding SiguienteTexto}" FontSize="12" TextColor="{StaticResource TextoSuave}"/>
                     <Picker Title="Seleccione el nuevo estado" ItemsSource="{Binding EstadosFlujo}"
                             SelectedItem="{Binding EstadoSeleccionado}"/>
+                    <VerticalStackLayout IsVisible="{Binding RequiereEvidencia}" Spacing="8">
+                        <Label Text="Para cerrar el reporte adjunta una foto de la zona ya limpia." FontSize="12" TextColor="{StaticResource TextoSuave}"/>
+                        <Button Text="Tomar foto de evidencia" Command="{Binding TomarEvidenciaCommand}" Style="{StaticResource BotonAzul}"/>
+                        <Image Source="{Binding FotoEvidenciaPath}" HeightRequest="160" Aspect="AspectFit" BackgroundColor="{StaticResource VerdeClaro}"/>
+                    </VerticalStackLayout>
                     <Button Text="Confirmar cambio" Command="{Binding ConfirmarCambioCommand}"/>
                 </VerticalStackLayout>
             </Border>

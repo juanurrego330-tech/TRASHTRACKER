@@ -57,6 +57,8 @@ namespace TrashTracker.ViewModels
                     ? nameof(PanelOperativoPage)
                     : nameof(MenuPage);
                 await Shell.Current.GoToAsync($"//{destino}");
+                Password = string.Empty;
+                Correo = string.Empty;
             }
             else
             {
